@@ -1,12 +1,13 @@
-To achieve **microfluidics** (channels around 20–50 microns wide) with your NEC V300W projector, the stock lens is not enough. You need to shrink the image by a factor of ~50x to 100x.
+* **One "Maybe":** If our DMD chip is very small (like the 0.65" chip in our NEC projector), the 200mm tube lens might make the image too small or too large on the wafer. You might eventually want a "Relay Lens" between the DMD and the Port to "pre-size" the image, but for our first operational test, you can go without it.
+To achieve **microfluidics** (channels around 20–50 microns wide) with your NEC V300W projector, the stock lens is not enough. We need to shrink the image by a factor of ~50x to 100x.
 
-Here is the optical assembly you need, followed by a breakdown of every major lens type in existence.
+Here is the optical assembly we need, followed by a breakdown of every major lens type in existence.
 
 ---
 
 ### **Part 1: The Specific Optical Assembly for Microfluidics**
 
-You need an optical setup that turns your projector into a **reverse microscope**. Instead of taking a tiny object and making it huge for your eye, you are taking a "huge" image (the DLP chip) and making it tiny for the wafer.
+We need an optical setup that turns your projector into a **reverse microscope**. Instead of taking a tiny object and making it huge for your eye, you are taking a "huge" image (the DLP chip) and making it tiny for the wafer.
 
 #### **Option A: The "Reversed Eyepiece" (Best Value Hack)**
 
@@ -20,11 +21,11 @@ This is the standard DIY method. It uses a cheap telescope eyepiece mounted back
 * **The Setup:**
 1. Remove the projector's stock main lens.
 2. 3D print (or PVC pipe) a mount to hold the eyepiece **backwards** (eye-side facing the DLP chip).
-3. **Distance:** You will need to experiment with the distance from the DLP chip to the eyepiece (usually 30–50mm).
+3. **Distance:** We will need to experiment with the distance from the DLP chip to the eyepiece (usually 30–50mm).
 
 
 * **Result:** This will give you a projection area of roughly **10mm x 6mm**.
-* **Resolution:** You can achieve ~10–15 micron features.
+* **Resolution:** We can achieve ~10–15 micron features.
 
 #### **Option B: The "Microscope Objective" (High Precision)**
 
@@ -90,7 +91,7 @@ These are complex assemblies of many glass elements.
 * **F-Theta (Scanning) Lens:** Used in laser cutters. It ensures the laser spot stays the same size even at the corners of the work area.
 * **GRIN (Gradient Index) Lens:** A flat rod of glass where the *material itself* changes density internally to bend light. Used in fiber optics and endoscopes.
 
-### **The "Cheap" Shopping List for You**
+### **The "Cheap" Shopping List for We**
 
 Don't buy professional optical lab gear (Thorlabs/Edmund Optics) yet; it's too expensive. Go to **AliExpress** or **eBay** and search for:
 
@@ -98,4 +99,3 @@ Don't buy professional optical lab gear (Thorlabs/Edmund Optics) yet; it's too e
 2. **"50mm Double Convex Lens Glass"** (To act as a condenser for your LED).
 3. **"UV Fused Silica Plano-Convex"** (Only if you are rich—standard glass blocks some UV, but for 405nm/365nm, standard glass is usually "okay enough" for hobby use).
 
-**Next Step:** Would you like a diagram of exactly how to space the **LED -> Condenser Lens -> DLP Chip -> Eyepiece** so you don't waste time guessing the distances?

@@ -4,14 +4,14 @@ We’ll compute:
 
 1. Pixel-limited resolution (digital limit)
 2. Optical diffraction limit (lens limit)
-3. What happens if you add reduction optics
+3. What happens if we add reduction optics
 
 Since this is a **stock NEC V300X/V300W class projector**, I’ll assume:
 
 * Native resolution: **1024 × 768 (XGA)**
 * Standard projection lens
 * No reduction optics
-* You project directly onto substrate
+* We project directly onto substrate
 
 ---
 
@@ -48,7 +48,7 @@ Minimum line feature ≈ 1 pixel ≈ **100 µm**
 
 Realistically:
 
-* You need at least 2 pixels per line
+* We need at least 2 pixels per line
 * So practical minimum ≈ **200 µm**
 
 ---
@@ -79,11 +79,11 @@ Practical minimum ≈ **50 µm**
 
 ### ⚠ Important:
 
-You cannot shrink infinitely.
+We cannot shrink infinitely.
 
 Projectors have a minimum focus distance.
 
-Stock projector optics are designed to project large images (0.7–3 meters wide). When you move very close:
+Stock projector optics are designed to project large images (0.7–3 meters wide). When we move very close:
 
 * Focus degrades
 * Field curvature increases
@@ -98,7 +98,7 @@ So realistically with stock optics:
 
 # 2️⃣ Optical Diffraction Limit
 
-Now let’s check if optics could limit you before pixels do.
+Now let’s check if optics could limit we before pixels do.
 
 Diffraction limit:
 
@@ -130,28 +130,28 @@ Resolution:
 
 ≈ **2.2 µm**
 
-That is MUCH smaller than your pixel size.
+That is MUCH smaller than wer pixel size.
 
 So:
 
-👉 **Your system is pixel-limited, not diffraction-limited.**
+👉 **Wer system is pixel-limited, not diffraction-limited.**
 
 Optics are not the bottleneck.
 DMD resolution is.
 
 ---
 
-# 3️⃣ What If You Add Reduction Optics?
+# 3️⃣ What If We Add Reduction Optics?
 
 This is where things get interesting.
 
 Instead of projecting 50 mm wide,
-you re-image the DMD with a microscope objective.
+we re-image the DMD with a microscope objective.
 
 Suppose:
 
 * 10× reduction lens
-* You shrink image 10× smaller
+* We shrink image 10× smaller
 
 If pixel size was 50 µm → becomes:
 
@@ -172,7 +172,7 @@ At that point:
 * DMD mirror size on chip (~10–13 µm typical) also becomes important
 
 But stock projector lens cannot do this.
-You must remove projector optics and directly re-image the DMD.
+We must remove projector optics and directly re-image the DMD.
 
 That becomes a serious optical setup.
 
@@ -216,16 +216,16 @@ Not good enough for:
 
 The DMD mirror pitch is typically ~10–13 µm on chip.
 
-Even if you perfectly reimage it:
+Even if we perfectly reimage it:
 
-You cannot get features smaller than mirror pitch × optical reduction.
+We cannot get features smaller than mirror pitch × optical reduction.
 
 So:
 
 If mirror pitch = 13 µm
 With 10× reduction → 1.3 µm theoretical pixel
 
-That’s your ultimate lower bound.
+That’s wer ultimate lower bound.
 
 ---
 
@@ -233,22 +233,22 @@ That’s your ultimate lower bound.
 
 With stock NEC projector:
 
-👉 You are pixel-limited
-👉 Practical minimum ≈ 80–150 µm
-👉 Diffraction is irrelevant at this scale
+ We are pixel-limited
+ Practical minimum ≈ 80–150 µm
+ Diffraction is irrelevant at this scale
 
 With optical reduction:
 
-👉 You can push into 5–10 µm range
+👉 We can push into 5–10 µm range
 👉 Below ~2 µm diffraction becomes dominant
 
 ---
 
-If you want, next we can:
+If we want, next we can:
 
 * Compute actual feature size for YOUR specific projection distance
 * Design a 5–10 µm reduction system
-* Or analyze whether removing projector optics is feasible for your model
+* Or analyze whether removing projector optics is feasible for wer model
 
-What scale are you targeting?
+What scale are we targeting?
 

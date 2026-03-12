@@ -1,4 +1,4 @@
-This documentation outlines the plan for converting your **Leica DM LM** microscope and **NEC NP-V300WG** projector into a high-precision maskless microlithography system.
+This documentation outlines the plan for converting **Leica DM LM** microscope and **NEC NP-V300WG** projector into a high-precision maskless microlithography system.
 
 ---
 
@@ -18,13 +18,13 @@ The goal is to build a **Digital Micromirror Device (DMD) Maskless Lithography**
 * **Optical System:** Uses the **HC Infinity-Corrected** system. This is ideal because the light between the objective and the tube lens is "parallel," making it very easy to insert a projector image without blurring.
 * **Tube Lens:** Contains an internal lens with a focal length of **200 mm**.
 * **Incident Light Path:** Designed for materials science, meaning it already has the "vertical illuminator" path needed to bounce light down through the objective onto a wafer.
-* **Stage:** Features a **3-gear focus drive** for extreme precision when finding the focal plane of your wafer.
+* **Stage:** Features a **3-gear focus drive** for extreme precision when finding the focal plane of our wafer.
 * **Objective Threads:** Uses specialized **M25** or **M32** threads (standard biological microscopes use smaller RMS threads).
 
 #### **2. The Projector: NEC NP-V300WG**
 
 * **DMD Chip:** Contains a **0.65" DLP chip**.
-* **Resolution:** **1280 x 800 (WXGA)**. This provides 1,024,000 individual "pixels" (micromirrors) to act as your digital mask.
+* **Resolution:** **1280 x 800 (WXGA)**. This provides 1,024,000 individual "pixels" (micromirrors) to act as our digital mask.
 * **Light Engine:** Currently uses a high-pressure mercury lamp and a color wheel (both of which we will remove).
 
 ---
@@ -42,14 +42,14 @@ The goal is to build a **Digital Micromirror Device (DMD) Maskless Lithography**
 * **What we lack:** A way to physically and light-tightly attach the projector's DMD to the microscope's trinocular port.
 * **What to 3D Print:** * A **DMD-to-Microscope Adapter** that fits the Leica dovetail mount on the trinocular head.
 * A **UV LED Heat-Sink Mount** to replace the original projector lamp housing.
-* An **Internal Filter Bypass** (if your microscope has a "BG38" filter inside, it will block UV and must be removed or moved).
+* An **Internal Filter Bypass** (if our microscope has a "BG38" filter inside, it will block UV and must be removed or moved).
 
 
 
 #### **3. Optical Alignment**
 
 * **What we lack:** A "Relay Lens."
-* **The Requirement:** You cannot just remove the projector lens and hope for the best. To get a sharp image, you need a lens (often a 100mm–200mm achromatic doublet) to "collimate" the DMD light before it enters the microscope's infinity path.
+* **The Requirement:** We cannot just remove the projector lens and hope for the best. To get a sharp image, you need a lens (often a 100mm–200mm achromatic doublet) to "collimate" the DMD light before it enters the microscope's infinity path.
 
 ---
 
@@ -61,4 +61,3 @@ The goal is to build a **Digital Micromirror Device (DMD) Maskless Lithography**
 4. **Phase 4: Calibration & Focus.** Use a "dummy" wafer with a fluorescent dye to see the projected pattern and confirm it is sharp across the whole field.
 5. **Phase 5: First Exposure.** Spin resist on a wafer and attempt a timed exposure.
 
-**Which part of this documentation should we dive into first? The Projector Teardown (Phase 1) or the Microscope Internal Setup (Phase 2)?**
