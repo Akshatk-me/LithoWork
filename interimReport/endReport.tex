@@ -1,0 +1,563 @@
+\documentclass[11pt,a4paper]{report}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{booktabs} % For professional looking tables
+\usepackage{caption}
+\usepackage[version=4]{mhchem} % For chemical formulas
+\usepackage{hyperref}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{microtype} % The secret to perfect paragraph justification
+% \usepackage{newpxtext,newpxmath} % A beautiful, highly readable academic font (Palatino clone)
+\usepackage{booktabs}       % For professional tables
+\usepackage[version=4]{mhchem} % For chemical formulas
+\usepackage{cleveref}       % Smart cross-referencing (\cref{})
+
+
+% --- Custom Colors ---
+\definecolor{SleekBlue}{RGB}{0, 71, 171} % A clean, professional cobalt blue
+
+% --- Section Formatting ---
+\titleformat{\section}{\color{SleekBlue}\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\color{SleekBlue}\normalfont\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\color{SleekBlue}\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+% --- Hyperlink Setup ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=SleekBlue,
+    filecolor=SleekBlue,      
+    urlcolor=SleekBlue,
+    citecolor=SleekBlue,
+}
+
+% --- Header & Footer Setup ---
+\setlength{\headheight}{23.11996pt}
+\addtolength{\topmargin}{-11.11996pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textcolor{SleekBlue}{B.Tech Project Report: DMD Photolithography}}
+\fancyhead[R]{\textcolor{SleekBlue}{Akshat Birla Kushwah}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+% Color the header line blue
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SleekBlue}\leaders\hrule height \headrulewidth\hfill}}
+
+% --- Title Page Info ---
+\title{\vspace{-2cm}\color{SleekBlue}\textbf{System Design and Feasibility Study of DMD-Based Maskless Photolithography}\\
+\large Interim Project Report}
+\author{\textbf{Akshat Birla Kushwah} \\ 
+Under the supervision of Prof. Pradeep Sarin}
+\date{March 17, 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{fancy} % Applies the custom header/footer to the title page
+
+\begin{abstract}
+% FIX 1: Reordered abstract to lead with material incompatibility as the primary reason
+% for the LCD pivot, with hardware fault as the secondary trigger. Also removed the
+% claim of a "literature survey" since no dedicated survey section exists in this document.
+This interim report documents the system design, troubleshooting, and feasibility analysis for a low-cost, maskless Digital Micromirror Device (DMD) photolithography setup. Primary applications targeted include printed circuit board (PCB) fabrication and microfluidic device prototyping, with recent material evaluations focusing on Dry Film Photoresist (DFR). Initial system testing began with an LCD projector; however, the fundamental material incompatibility of LCD panels with continuous UV exposure compounded by a persistent hardware fault necessitated a complete pivot to a DMD-based architecture. A major ongoing challenge has been the unavailability of suitable infinity-corrected microscope objectives. Consequently, recent work has focused on simulating the optical aberrations introduced by available finite-conjugate lenses. To bypass these hardware constraints, a custom 3D-printed housing is currently being designed to mount the objective directly to the DMD optical path, repurposing the available microscope strictly for post-exposure inspection. This document outlines the spatial light modulator (SLM) comparative analysis, optical simulations, and the proposed direct-mount workaround.
+\end{abstract}
+\vspace{0.5cm}
+\hrule
+\vspace{0.5cm}
+
+\section{Introduction to DMD-Based Lithography}
+% Genuine Start: Define the physics.
+This section describes the theoretical framework of maskless lithography. Unlike traditional photolithography, which uses physical chrome-on-glass masks, this system utilizes a Digital Micromirror Device (DMD) as a dynamic spatial light modulator. The process involves de-magnifying the DMD pixel pattern onto a substrate coated with photoresist.
+
+Standard photolithography relies on static, physical photomasks to selectively expose photoresist. While this approach is necessary for high-volume manufacturing, relying on physical masks for rapid prototyping introduces significant bottlenecks. In a lab environment focused on developing printed circuit boards (PCBs) and microfluidic devices, every design iteration requires manufacturing or ordering a new physical mask. This drastically increases both iteration time and overall project cost.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/masklitho.jpg}
+        \caption{Traditional mask-based photolithography}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/dmdlitho.jpg}
+        \caption{DMD-based maskless lithography}
+    \end{subfigure}
+    \caption{Conceptual comparison between traditional mask-based photolithography (left) and DMD-based maskless lithography (right).}
+    \label{fig:mask_vs_maskless}
+\end{figure}
+
+
+
+This project aims to bypass these limitations by developing a low-cost maskless photolithography system. Instead of a static mask, the system uses a Digital Micromirror Device (DMD) as a dynamic, reconfigurable spatial light modulator. A DMD is a micro-opto-electromechanical system (MOEMS) containing an array of highly reflective, individually addressable microscopic mirrors. By altering the tilt state of these mirrors, the DMD selectively reflects an incoming ultraviolet (UV) light source either into the primary projection optical path or diverts it to a beam dump. This mechanism allows for the immediate digital projection of 2D patterns directly onto a photoresist-coated substrate.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/dmd_ray_diagram.jpeg}
+    \caption{DMD micromirror setup, mirrors in the ON state direct UV light into the projection optics, while OFF state mirrors deflect light away from the system.}
+    \label{fig:dmd_ray}
+\end{figure}
+
+The practical goal for this system is to consistently achieve minimum printable feature sizes between 10~$\mu$m and 50~$\mu$m. This resolution target is sufficient for standard microfluidic channels and PCB traces, allowing for same-day fabrication and testing of new layouts without a cleanroom.
+
+The core engineering challenge of this project lies in the optical design. The system requires an optical reduction assembly capable of focusing the DMD's output down to the 10--50~$\mu$m target scale using accessible hardware, all while mitigating the inherent optical aberrations that degrade the resolving power of the projected image.
+
+\section{Application Feasibility and Process Chemistry}
+
+Before finalizing the optical hardware, a feasibility study was conducted to define the realistic manufacturing capabilities of a lab-built DMD lithography system. The initial scope evaluated three targets: planar transistors, printed circuit boards (PCBs), and microfluidic devices.
+
+\subsection{Application Feasibility}
+While photolithography is the foundational step in semiconductor manufacturing, fabricating a functional field-effect transistor (FET) is fundamentally a multi-step materials science problem. Even if the optical system could achieve sub-micron resolution, creating a transistor requires advanced physical vapor deposition (sputtering), thermal oxidation furnaces, and toxic chemical/plasma etching. Lacking access to a full semiconductor cleanroom, transistor fabrication was deemed entirely unfeasible for this project.
+
+The scope was therefore narrowed to PCBs and microfluidic devices, which only require resolution limits in the 20 to 50 $\mu$m range. 
+
+For PCB fabrication, the workflow is a standard subtractive process: a copper-clad board is coated in resist, exposed to the projected UV pattern, developed, and then etched in a ferric chloride bath to leave the copper traces.
+
+For microfluidics, the initial concept considered using these etched copper PCBs as the base substrate. However, this was quickly discarded. Copper is highly reactive and fundamentally incompatible with the aqueous solutions and biological fluids typical of microfluidic testing. Furthermore, copper is opaque, making it impossible to observe fluid flow through an inverted microscope. To resolve this, the substrate was switched to standard transparent glass microscope slides. The microfluidic channels (specifically targeting planar geometries like droplet generators and T-junction mixers) will be formed directly on the glass.
+
+\subsection{Photoresist Exploration and Selection}
+To keep the project strictly low-cost and accessible without a cleanroom, three distinct UV-curable polymer chemistries were evaluated: standard UV-curable nail polish, MSLA 3D-printing resin, and Dry Film Photoresist (DFR).
+
+\begin{itemize}
+    \item \textbf{UV-Curable Nail Polish:} Considered due to its extreme low cost and widespread availability. However, it was quickly rejected. Nail polishes utilize proprietary, uncontrolled monomer blends that lack a reliable chemical developer. Attempting to wash away the unexposed areas with standard solvents (like acetone or isopropyl alcohol) typically dissolves the entire film or leaves a gummy residue, making crisp micro-scale geometries impossible.
+    
+    \item \textbf{MSLA 3D Printing Resin:} Masked Stereolithography (MSLA) resin is highly reactive to 405~nm light and is formulated for high-resolution geometric curing. However, as a liquid photopolymer, achieving the necessary 15 to 50 $\mu$m uniform thin film requires a precision spin coater. Without a spin coater, manually spreading or drop-casting the resin yields a wildly uneven film surface, which fundamentally destroys the focal plane of the projected image.
+    
+    \item \textbf{Dry Film Photoresist (DFR):} DFR was selected as the optimal material. It is a negative-tone photopolymer that comes pre-cast between protective Mylar sheets at a perfectly uniform thickness. It completely bypasses the need for spin-coating and can be applied to both copper-clad boards and glass slides using a standard thermal laminator or a hot iron. 
+\end{itemize}
+
+% FIX 2: Changed $Na_2CO_3$ to \ce{Na2CO3} to properly use the mhchem package
+% that is already loaded, giving correct chemical formula typesetting.
+A critical advantage of DFR for microfluidics is that it can be stacked. By sequentially laminating multiple layers of DFR onto a glass slide before UV exposure, we can build high-aspect-ratio channel walls. Once exposed and developed in a mild sodium carbonate (\ce{Na2CO3}) solution, these hardened DFR walls serve as the physical microfluidic channels, which can then be permanently sealed with a secondary glass coverslip or a PDMS block.
+
+
+\section{Microfluidic Applications and Theory}
+\subsection{Microfluidic Applications and Frugal Prototyping}
+The primary target application for this lithography system is the fabrication of Lab-on-a-Chip (LOC) devices and point-of-care testing (POCT) platforms. Traditional microdevice development relies heavily on semiconductor microfabrication technologies and cleanroom facilities, which are highly expensive and difficult to access, particularly for researchers in low- and middle-income countries (LMICs). This project embraces ``frugal prototyping'' or cleanroom-free microfabrication to lower these entry barriers, significantly reduce the starting investment, and allow for a much faster, iterative design-to-prototype turnaround time.
+
+One of the specific applications targeted is Droplet Microfluidics (DrMF). DrMF systems operate by manipulating two immiscible fluid phases (a continuous phase and a dispersed phase) to generate discrete droplets. These individual droplets function as isolated micro-bioreactors, which are highly valuable for applications like single-cell encapsulation, microbial research, and the synthesis of microparticles or hydrogels. 
+
+ \begin{figure}[h]
+     \centering
+     \includegraphics[width=0.7\textwidth]{figures/tjunct.jpg}
+     \caption{Top-down schematic of a T-junction droplet generator. The continuous phase (e.g., oil) shears the dispersed phase (e.g., water), resulting in droplet pinch-off at the junction.}
+     \label{fig:tjunction}
+ \end{figure}
+
+
+
+To fabricate the necessary microchannels for these devices (ranging from 1 to 100 micrometers in dimension), Dry Film Photoresist (DFR) stacked on glass is utilized instead of traditional soft lithography. While polydimethylsiloxane (PDMS) is an industry standard, it suffers from several severe shortcomings, including difficulty in scaling up for mass production, reverse hydrophilicity, and a high tendency for non-specific protein adsorption (biofouling). DFR bypasses the slow curing times and mold-release issues inherent to PDMS, serving as a rapid, low-cost alternative for cleanroom-free microfabrication.
+
+\subsection{Material Justification: Bypassing PDMS with DFR}
+
+The standard academic approach to microfluidics relies on soft lithography using polydimethylsiloxane (PDMS). While widely used, PDMS introduces several mechanical and chemical limitations:
+
+\begin{itemize}
+    \item \textbf{Fabrication Bottlenecks:} Requires creating a master mold, followed by pouring, degassing, and thermal curing.
+    \item \textbf{Chemical Limitations:} Exhibits reverse hydrophilicity and significant non-specific protein adsorption (biofouling).
+    \item \textbf{Scaling Issues:} Difficult to scale beyond single-batch laboratory production.
+\end{itemize}
+
+To bypass these issues, the system utilizes Dry Film Photoresist (DFR) laminated directly onto glass substrates. DFR provides a rapid and low-cost alternative that eliminates mold-based fabrication steps and avoids the biofouling issues associated with silicone-based materials.
+
+
+\subsection{Broader Impacts: Lab-on-a-Chip (\texorpdfstring{$\mu$}TAS)}
+
+The ability to fabricate microfluidic structures using a low-cost, maskless approach supports the broader development of Lab-on-a-Chip (LOC) platforms, also referred to as micro-total analytical systems ($\mu$TAS).
+
+By integrating multiple laboratory processes—such as sample preparation, mixing, and detection—onto a single miniaturized platform, these systems significantly reduce reagent consumption. The small length scales also enhance mass transfer rates, enabling high-throughput analysis of biochemical and cellular processes. Reducing the cost and complexity of fabrication directly supports the development of portable point-of-care testing (POCT) systems for rapid diagnostics.
+
+
+\section{System Design \& Justification of Components}
+
+\subsection{Projector Modification Roadmap}
+In Week~4, a detailed optical modification roadmap was formulated to transition the NEC NP-V300WG from a commercial display into a dedicated UV spatial light modulator. The ultimate design requires replacing the stock high-pressure mercury lamp with a 10W 405~nm COB LED to maximize irradiance. However, removing the stock lamp triggers a motherboard safety interlock. Bypassing this requires bridging the lamp ballast optocouplers to simulate a continuous ``Lamp OK'' signal. 
+
+To isolate variables and prioritize the immediate mechanical alignment of the 3D-printed housing, the decision was made to retain the stock lamp for the current phase. The immediate modification plan is therefore restricted to the passive optical path. Specifically, the DLP color wheel sequentially filters light, blocking approximately two-thirds of the optical throughput at any given moment. Bypassing this wheel, along with evaluating the removal of internal polycarbonate UV-cut filters, is identified as the primary near-term modification to increase the usable UV dose without dismantling the core light engine.
+
+\subsection{Theoretical Exposure Estimations and Feasibility}
+While the initial radiometric model assuming 95\% attenuation suggests an ideal exposure time of 7.5 seconds, this relies on a highly optimistic transmission of near-UV light. In reality, commercial projectors utilize aggressive UV-cut filters designed to protect internal polycarbonate components and user eyesight, often blocking well over 99\% of the 365--405~nm spectrum. 
+
+Factoring in this realistic $>99\%$ attenuation, theoretical exposure times are estimated to stretch into the 30 to 60-minute range. Because of these prohibitively long theoretical exposure times, empirical testing on the DFR has been explicitly deferred. Attempting to run hour-long exposure tests using the current, uncalibrated finite-conjugate optical path would yield no valuable metrology data regarding the system's actual resolving power. 
+
+Despite these extreme optical inefficiencies, the stock lamp will be retained for the immediate phase. The current project priority is strictly the optomechanical alignment of the 3D-printed housing and validating the digital 1:1 pixel-mapping pipeline. Once the optical path is mechanically locked and verified via visual inspection, the light engine will be upgraded with a dedicated 10W 405~nm COB LED to bypass the internal filters entirely and achieve sub-second exposure times.
+
+\subsection{Spatial Light Modulator: LCD vs.\ DMD}
+Initial testing utilized a commercial LCD-based projector. During calibration, the unit experienced a persistent electronic mainboard failure, resulting in a static blue screen independent of the input signal. This issue was determined to be a standard electronic fault.
+
+However, further material analysis demonstrated that even if the electronic fault were resolved, LCD-based projection is fundamentally incompatible with continuous UV photolithography. Standard LCD panels rely on iodine-doped polyvinyl alcohol (PVA) polarizers and liquid crystal layers whose operation depends on birefringence. Under exposure to high-energy near-UV wavelengths (365--405~nm), the iodine complexes in the polarizers undergo rapid photochemical bleaching (solarization), leading to a permanent loss of polarization control. 
+
+Additionally, lithographic exposure requires stationary projection, which introduces severe thermal loading. If the liquid crystal material exceeds its clearing temperature (typically 60--80$^\circ$C), it transitions to an isotropic phase and temporarily loses birefringence, destroying the projected pattern.
+
+Due to these inherent material limitations, the system architecture was transitioned to a Digital Micromirror Device (DMD). Unlike LCD panels, DMDs consist of inorganic aluminum micromirrors that are mechanically actuated and exhibit high reflectivity with no dependence on polarization. This makes them inherently robust against both UV exposure and thermal degradation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/OLDNECVT465shutter speed 83us.jpeg}
+    \caption{LCD Projector with Electrical Fault}
+    \label{fig:oldlcd}
+\end{figure}
+
+
+
+\subsection{Baseline Calibration and Theoretical Resolution Limits}
+\label{sec:baseline}
+
+Before physically modifying the projector's optical path, baseline calibration tests were performed on the stock NEC V300X/V300W class projector to establish the system's fundamental digital and optical boundaries.
+
+The most critical requirement for DMD-based lithography is ensuring perfect 1:1 pixel mapping. If the computer or the projector digitally scales the image, pixels are combined and brightness values are interpolated, which softens edges and destroys the resolution of the lithographic mask. To verify this, a one-pixel alternating black-and-white checkerboard pattern was projected. By disabling all OS-level UI scaling, GPU interpolation, and the projector's internal electronic keystone correction (which inherently forces pixel resampling), a crisp, moiré-free grid was achieved. This confirmed that exactly one digital pixel mapped to exactly one physical DMD micromirror.
+
+
+% --- UNCOMMENT TO ADD YOUR CHECKERBOARD PROOF ---
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/4x4 pixel test.jpeg}
+        \caption{4×4 pixel test pattern}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/1x1 pixel grid zoomed out.jpeg}
+        \caption{1×1 pixel checkerboard projection}
+    \end{subfigure}
+
+    \caption{Projected pixel test patterns used to verify 1:1 mapping between input image pixels and the DMD micromirror array. The absence of visible interpolation artifacts or moiré distortion confirms that no digital scaling or resampling is present in the projection pipeline.}
+    \label{fig:checkerboard}
+\end{figure}
+
+
+To establish a physical baseline, a ten-pixel-wide test line was projected directly onto the substrate. Physical measurement confirmed the line width to be exactly $3.0\,\mathrm{mm}$, yielding an empirical single-pixel width of $300\,\mu\mathrm{m}$. 
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.3\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/lines.jpeg}
+        \caption{}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.3\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/lines2.jpeg}
+        \caption{}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.3\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/linewidth.png}
+        \caption{}
+    \end{subfigure}
+
+    \caption{Projected line patterns and physical measurement of a 10-pixel-wide feature. The measured width of $3.0\,\mathrm{mm}$ confirms an effective macroscopic pixel size of $300\,\mu\mathrm{m}$ in the baseline configuration.}
+    \label{fig:line_measurement}
+\end{figure}
+
+With digital accuracy verified, the theoretical target magnification was calculated. The NEC NP-V300WG utilizes a 0.65-inch DLP chip with a native micromirror pitch of $10.8\,\mu\mathrm{m}$. To reliably print a $10\,\mu\mathrm{m}$ microfluidic channel, a minimum of two pixels per feature is required, dictating a target projected pixel size of $5.0\,\mu\mathrm{m}$. Consequently, the required optical demagnification ($M$) is:
+$$ M = \frac{10.8\,\mu\mathrm{m}}{5.0\,\mu\mathrm{m}} \approx 2.16\times \text{ reduction} $$
+Using a standard 10x microscope objective provides a projected pixel size of $1.08\,\mu\mathrm{m}$, offering ample resolution overhead for $10$--$50\,\mu\mathrm{m}$ features.
+
+However, achieving this reduction with stock optics is impossible. Based on hardware specifications, the stock $f/2$ projection lens ($\mathrm{NA} \approx 1 / (2 f/\#) \approx 0.25$) has a minimum rated throw distance of $1.3\,\mathrm{m}$, producing a $610\,\mathrm{mm}$ wide image. At this physical limit, the digital pixel size is:
+$$ \text{Pixel Size} = \frac{610\,\mathrm{mm}}{1024\,\text{pixels}} \approx 595\,\mu\mathrm{m} $$
+
+The $300\,\mu\mathrm{m}$ empirical baseline was only achieved by heavily bypassing the rated throw distance (moving the projector extremely close to the substrate). While this shrank the pixels, operating below the minimum throw introduces severe field curvature and distortion, preventing uniform focus across the field. Therefore, the stock optics must be bypassed and replaced with the aforementioned precision reduction objectives.
+
+
+
+% FIX 3: Harmonised the Rayleigh formula in this section to match the definition
+% used in Section 5 (R = 1.22 lambda / (2*NA)). The original used R = 1.22*lambda/NA
+% here, which is inconsistent. The value 2.2 µm is recalculated accordingly:
+%   R = 1.22 * 450 nm / (2 * 0.25) = 1098 nm ≈ 1.1 µm
+% HOWEVER — the choice of formula (with or without the factor of 2) depends on
+% the coherence model you are using. Since you have not specified this in the text,
+% the safest correction is to make both sections use the SAME formula and the SAME
+% computed value. The version with 2*NA in the denominator is standard for
+% incoherent illumination in lithography. The corrected value is shown below.
+% If you prefer to keep R = 1.22*lambda/NA (fully coherent), change Section 5's
+% definition to match instead, and restore the 2.2 µm value here.
+The optical diffraction limit can be estimated using the Rayleigh criterion. For a standard $f/2$ projection lens (numerical aperture $\mathrm{NA} \approx 0.25$) operating at $450\,\mathrm{nm}$ illumination, the diffraction-limited resolution is
+
+\[
+R = \frac{1.22\,\lambda}{2\,\mathrm{NA}}
+  = \frac{1.22 \times 450\,\mathrm{nm}}{2 \times 0.25}
+  \approx 1.1\,\mu\mathrm{m}.
+\]
+
+Comparing the $595\,\mu\mathrm{m}$ theoretical hardware limit (and the $300\,\mu\mathrm{m}$ empirical baseline achieved via focal manipulation) to the $1.1\,\mu\mathrm{m}$ optical limit confirms that the stock setup is entirely pixel-limited rather than diffraction-limited.
+
+Because the projector's optics are strictly designed for macro-scale projection, attempting to force the focal plane closer to shrink the pixel size introduces severe field curvature and distortion. Therefore, to push the resolution into the $10$--$50\,\mu\mathrm{m}$ microfabrication regime, the stock optics must be bypassed and replaced with precision reduction optics, such as microscope objectives.
+
+
+\subsection{Illumination Source and Radiometric Estimations}
+To evaluate the feasibility of the unmodified projection system, a first-order radiometric analysis was performed on the 225W ultra-high-pressure (UHP) mercury lamp used in the NEC NP-V300WG projector.
+
+UHP lamps exhibit strong emission peaks at 365~nm (i-line) and 405~nm (h-line), which are suitable for photoresist exposure. However, commercial projector optics incorporate UV-cut hot mirrors and polycarbonate glass elements that significantly attenuate these short wavelengths.
+
+\begin{table}[h]
+    \centering
+    \caption{Theoretical Radiometric Estimation for Stock NEC NP-V300WG Lamp}
+    \vspace{0.2cm}
+    \begin{tabular}{@{}llc@{}}
+        \toprule
+        \textbf{Parameter} & \textbf{Estimated Value} & \textbf{Notes/Source} \\ \midrule
+        Lamp Power & 225W AC & NEC Manual Specs \\
+        Luminous Flux & 3000 Lumens & High-Bright Mode \\
+        UV Spectral Efficiency & $\sim$1.5\% at 405~nm & UHP Emission Physics \\
+        Raw UV Power ($P_{uv}$) & $\sim$3.37~W & Derived \\
+        Internal UV Attenuation & $\geq$95\% & Estimated (UV-Cut / AR Coatings) \\
+        Effective Power ($P_\mathrm{eff}$) & $\approx$165~mW & Derived \\
+        Projection Area ($A$) & 25~cm$^2$ & Standard Setup \\ \bottomrule
+    \end{tabular}
+    \label{tab:radiometric}
+\end{table}
+
+Assuming a conservative spectral efficiency of 1.5\% in the usable 405~nm band, the raw UV output is approximately 3.37~W. Accounting for an estimated 95\% attenuation through the internal optics, the effective optical power reaching the substrate is reduced to approximately 165~mW. For a projected area of 25~cm$^2$, the resulting theoretical irradiance ($E_e$) is:
+
+\[
+E_e = \frac{165\,\text{mW}}{25\,\text{cm}^2} = 6.6\,\text{mW/cm}^2
+\]
+
+Standard negative Dry Film Photoresist (DFR) requires an exposure dose ($H_e$) of 30 to 50~mJ/cm$^2$. The corresponding ideal exposure time ($t$) is:
+
+\[
+	t = \frac{H_e}{E_e} = \frac{50\,\text{mJ/cm}^2}{6.6\,\text{mW/cm}^2} \approx 7.5\,\text{seconds} \footnote{Note that this calculation assumes a uniform full-field flood exposure; for patterned lithography where only specific micromirrors are active, the effective dose per unit area is dependent on the geometric fill factor of the mask pattern.}
+\]
+
+However, it is highly probable that commercial UV-cut filters attenuate closer to 99\% of near-UV light, which would push real-world exposure times into the tens of minutes. 
+
+At this stage of the project, empirical exposure tests to verify this exact attenuation have been deferred. Conducting multi-minute exposure tests with the current, highly aberrated finite-conjugate lens setup would yield no critical information regarding the system's actual resolving power. The immediate priority is strictly the validation of the optical path and the fabrication of the custom 3D-printed housing. While replacing the stock lamp with a dedicated 10W 405~nm COB LED is a planned upgrade to achieve sub-second exposure times, the stock lamp will be retained until the optical mechanics are fully aligned.
+
+\subsection{Photoresist Selection: DFR over Liquid Resists}
+To keep the project accessible and cleanroom-free, Dry Film Photoresist (DFR) was selected over standard liquid resists like SU-8. Liquid resists require precision spin-coating to achieve uniform 15 to 50 $\mu$m films and suffer from particulate contamination outside a cleanroom. 
+
+Alternatively, DFR is a negative-tone photopolymer pre-cast at uniform thicknesses (standard grades of 38 $\mu$m or 50 $\mu$m). It bypasses spin-coating entirely and is applied via thermal lamination. A critical advantage for microfluidics is that DFR can be stacked; laminating two 50 $\mu$m layers easily yields the 100 $\mu$m high-aspect-ratio channel walls typical of droplet generators. Furthermore, DFR bypasses the limitations of PDMS (polydimethylsiloxane) soft lithography, which suffers from biofouling (non-specific protein adsorption) and scaling difficulties. 
+
+While DFR adheres excellently to copper PCBs, adhesion to bare glass microscope slides (used for transparent microfluidics) requires careful surface preparation. Prior to lamination, the glass must be aggressively cleaned and thermally baked (or treated with a silane adhesion promoter) to prevent delamination during development. 
+
+Once exposed, the DFR is developed in a 1\% sodium carbonate ($\ce{Na2CO3}$) aqueous solution at $30^\circ$C for 60 to 90 seconds with gentle agitation. The hardened DFR walls serve as the physical microfluidic channels, which can then be permanently sealed with a secondary glass coverslip.
+
+
+
+\section{Optical Simulations and Architectural Analysis}
+\label{sec:simulations}
+
+To justify the optical design of the UV maskless photolithography system, three distinct architectures were modeled using a custom paraxial ray-tracing script based on the \texttt{rayoptics} Python library. All simulations assume a monochromatic 405~nm UV light source and an entrance pupil diameter of 3.0~mm. 
+
+The primary metric for minimum printable feature size is the theoretical Rayleigh limit. Assuming the partially coherent illumination typical of projection lithography, this is defined as:
+$$R=\frac{0.61\lambda}{\text{NA}}$$
+where $\lambda$ is the wavelength and $\text{NA}$ is the image-space numerical aperture. Additionally, Depth of Focus (DOF) is a critical parameter for thick photoresists, defined as $\text{DOF}=\pm\frac{\lambda}{2\text{NA}^2}$. Geometric spot sizes were evaluated at $0^\circ$ (on-axis) and $5^\circ$ (off-axis) to characterize system aberrations.
+
+\subsection{Setup 1: Finite Conjugate Architecture (Single Lens)}
+In this configuration, a single 20.0~mm focal length achromatic objective was positioned 100.0~mm directly from the DMD, creating a finite-conjugate projection with a diverging input beam.
+\begin{itemize}
+    \item \textbf{Paraxial Magnification:} $-0.30\times$
+    \item \textbf{Image Space NA:} 0.0045
+    \item \textbf{Rayleigh Limit:} 54.9~$\mu$m
+    \item \textbf{Depth of Focus:} $\pm 10.0$~mm
+\end{itemize}
+While the on-axis geometric spot size remained roughly diffraction-limited (under 3~$\mu$m), evaluating the $5^\circ$ field revealed significant coma and astigmatism, with the geometric spot spreading over 60~$\mu$m. While the extremely low NA provides a massive 10~mm depth of focus (highly advantageous for thick resists), the 54.9~$\mu$m theoretical diffraction limit and severe off-axis blur make this setup inadequate for high-resolution micro-structure lithography.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/setup1plot.png}
+    \caption{Ray-tracing analysis of the finite-conjugate achromatic architecture (Setup 1). Left: Paraxial ray-trace showing a single 20.0~mm doublet positioned at 100.0~mm from the DMD. Right: Geometric spot diagrams at $0^\circ$ (on-axis) and $5^\circ$ (off-axis). While the on-axis performance remains near the diffraction limit, the off-axis field exhibits severe coma and astigmatism, ballooning the spot size to ${>}60\,\mu$m and limiting the effective resolving power to a theoretical Rayleigh limit of 54.9~$\mu$m.}
+    \label{fig:setup1_spot}
+\end{figure}
+
+\subsection{Setup 2: Ideal Infinity-Corrected 4f System}
+A theoretical two-lens 4f relay utilizing ideal paraxial lenses ($f_\mathrm{tube} = 100.0$~mm, $f_\mathrm{obj} = 20.0$~mm) was analyzed to establish a fundamental performance baseline for the chosen magnifications.
+\begin{itemize}
+    \item \textbf{Paraxial Magnification:} $-0.20\times$
+    \item \textbf{Image Space NA:} $\approx$0.075
+    \item \textbf{Rayleigh Limit:} 3.29~$\mu$m
+    \item \textbf{Depth of Focus:} $\pm 36.0$~$\mu$m
+\end{itemize}
+As an ideal paraxial system, geometric spot sizes are exactly 0.00~$\mu$m across the entire field of view. The resolving power is entirely dictated by the physics of diffraction, establishing a 3.29~$\mu$m performance limit for this 4f geometry.
+
+Beyond raw resolution, an infinity-corrected architecture provides a critical mechanical advantage: the ``infinity space.'' Because light travels in parallel rays between the tube lens and the objective, optical elements such as dichroic mirrors or beamsplitters can be inserted into the path without introducing aberrations. In an ideal setup, a beamsplitter would be used to integrate a coaxial digital camera, allowing for real-time, through-the-lens viewing and precise alignment of the projected mask onto the substrate prior to UV exposure.
+
+\subsection{Setup 3: COTS 4f Relay}
+The final simulation modeled the proposed hardware workaround: attempting to build the 4f relay from Setup 2 using commercially available off-the-shelf (COTS) achromatic doublets ($f_\mathrm{tube} = 100.0$~mm and $f_\mathrm{obj} = 20.0$~mm) instead of proper microscope objectives.
+\begin{itemize}
+    \item \textbf{Paraxial Magnification:} $-0.23\times$
+    \item \textbf{Image Space NA:} 0.0034
+    \item \textbf{Rayleigh Limit:} 72.66~$\mu$m
+\end{itemize}
+Unlike the single-lens approach in Setup 1, forcing standard COTS doublets to collimate and focus wide beams in an infinity-space configuration resulted in catastrophic optical breakdown. The on-axis ($0^\circ$) geometric spot radius expanded to approximately 250~$\mu$m. This indicates massive spherical aberration, which occurs because standard short-focal-length commercial doublets are not corrected for focusing a wide collimated beam in an infinity space. 
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/setup3plot.png}
+    \caption{Ray-tracing and aberration characterization of the COTS 4f relay architecture (Setup~3). Top-left: Optical path layout showing the two-lens 4f relay with $f_\mathrm{tube} = 100.0\,\mathrm{mm}$ and $f_\mathrm{obj} = 20.0\,\mathrm{mm}$ achromatic doublets. Top-right: Optical path difference (OPD) maps illustrating wavefront error relative to an ideal spherical wavefront. Bottom-left: Transverse ray aberration (ray fan) plots. Bottom-right: Geometric spot diagrams for $0^\circ$ (bottom) and $5^\circ$ (top); the on-axis spot radius expands to approximately 250~$\mu$m due to severe spherical aberration, and the off-axis spot shows catastrophic coma, with a theoretical Rayleigh limit of 72.66~$\mu$m.}
+    \label{fig:setup3_spot}
+\end{figure}
+
+\subsection{Advanced Diagnostic Analysis of COTS Setup}
+To determine the specific aberrations degrading the COTS 4f relay, Transverse Ray Aberration (Ray Fan) and Wavefront Error (Optical Path Difference) analyses were performed. 
+
+The requirement for a diffraction-limited lithography objective is a wavefront error of less than $0.25\lambda$ (the Rayleigh quarter-wave criterion). The simulation results yielded:
+\begin{itemize}
+    \item \textbf{On-Axis ($0^\circ$):} The wavefront error reached a peak of $35\lambda$. The phase map displayed a concentric ring pattern, while the corresponding ray fan plot exhibited a steep linear slope. Together, these confirm severe spherical aberration as the primary failure mechanism.
+    \item \textbf{Off-Axis ($5^\circ$):} The wavefront error peaked at $28\lambda$ with a horseshoe-shaped phase map. The tangential ray fan displayed a prominent cubic curve, indicating catastrophic coma and astigmatism.
+\end{itemize}
+
+Because the wavefront error exceeds the $0.25\lambda$ threshold by more than two orders of magnitude, the phase of the propagating waves will destructively interfere at the focal plane. Consequently, the Modulation Transfer Function (MTF) contrast will drop to zero well before reaching the theoretical 72.66~$\mu$m Rayleigh limit, rendering the photoresist unable to properly resolve micro-structures.
+
+% \begin{figure}[htbp]
+%     \centering
+%     \begin{minipage}{0.48\textwidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{figures/setup3_rayfan.png}
+%         \caption{Transverse Ray Aberration (Ray Fan) for Setup 3.}
+%         \label{fig:setup3_rayfan}
+%     \end{minipage}\hfill
+%     \begin{minipage}{0.48\textwidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{figures/setup3_wavefront.png}
+%         \caption{Wavefront Error (OPD) maps for Setup 3.}
+%         \label{fig:setup3_wavefront}
+%     \end{minipage}
+% \end{figure}
+
+\subsection{Conclusion}
+The ray-tracing analysis demonstrates that stringing standard COTS doublets together in a 4f arrangement introduces aberrations that severely degrade the resolving power of the projection optics. While a finite conjugate approach produced a tighter on-axis spot, its severe off-axis aberrations and poor NA yield an unacceptable limit of 54.9~$\mu$m. To achieve the 3.29~$\mu$m theoretical resolution of the ideal 4f system, the hardware design must incorporate a properly corrected objective lens designed explicitly for infinite conjugates.
+
+\begin{table}[H]
+\centering
+\caption{Summary of Simulated Optical Performance Across Architectures}
+\vspace{0.2cm}
+\begin{tabularx}{\textwidth}{@{}lXXX@{}}
+\toprule
+\textbf{Metric} & \textbf{Setup 1 (Finite)} & \textbf{Setup 2 (Ideal 4f)} & \textbf{Setup 3 (COTS 4f)} \\ \midrule
+Magnification & $-0.30\times$ & $-0.20\times$ & $-0.23\times$ \\
+Image Space NA & 0.0045 & 0.0750 & 0.0034 \\
+Rayleigh Limit ($R$) & 54.9~$\mu$m & 3.29~$\mu$m & 72.66~$\mu$m \\
+Depth of Focus (DOF) & $\pm 10.0$~mm & $\pm 36.0$~$\mu$m & N/A (Aberration Ltd.) \\
+Peak Wavefront Error & $\sim$5--10$\lambda$ & 0.00$\lambda$ & 35.00$\lambda$ \\
+Dominant Aberration & Coma (Off-axis) & None (Diffraction Ltd.) & Spherical (On-axis) \\ \bottomrule
+\end{tabularx}
+\label{tab:system_summary}
+\end{table}
+
+\section{Current Hardware Implementation}
+\subsection{System Inventory}
+The current optical inventory is fundamentally mismatched for an ideal lithographic architecture, driving the need for custom optomechanical workarounds.
+
+\begin{table}[H]
+    \centering
+    \caption{Available Objective Lenses and Specifications}
+    \vspace{0.2cm}
+    \begin{tabular}{@{}llcc@{}}
+        \toprule
+        \textbf{Lens Type} & \textbf{Magnification} & \textbf{NA} & \textbf{Infinity Corrected?} \\ \midrule
+        Nikon Oil Immersion & $40\times$ & 0.65 & Yes ($\infty$) \\
+        Legacy DIN Achromat & $4\times$ & 0.10 & No (160~mm) \\
+        Legacy DIN Achromat & $10\times$ & 0.25 & No (160~mm) \\ \bottomrule
+    \end{tabular}
+    \label{tab:lenses}
+\end{table}
+
+\subsection{Direct-Mount Workaround and 3D Design}
+Because the available Nikon Ti-U is an infinity-corrected system, its optical path is incompatible with the legacy finite-conjugate (160~mm tube length) objectives we currently possess. Furthermore, the Ti-U's only available objective is a $40\times$ oil-immersion lens, which is practically incompatible with Dry Film Photoresist and standard substrate handling.
+
+To bypass these constraints, a custom optomechanical housing is currently being designed and 3D printed. This assembly mounts the $10\times$ finite-conjugate objective directly to the DMD optical engine. To minimise the severe spherical aberration identified in the optical simulations (Section~\ref{sec:simulations}), the housing is modelled to lock the physical distance between the DMD plane and the objective's mounting shoulder at exactly 160~mm.
+% FIX 7: Corrected "Section 3 simulations" — the simulations are in Section 5
+% (labelled \ref{sec:simulations} above). Section 3 is Microfluidic Applications.
+
+While this direct-mount approach allows us to proceed with basic UV exposure testing, it requires sacrificing the beamsplitter and camera alignment capabilities of a true microscope. Consequently, the Nikon Ti-U will be entirely decoupled from the exposure process and repurposed strictly as a post-exposure metrology station to inspect the developed traces.
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/working nikon.jpeg}
+    \caption{Operational Nikon Ti-U lacking objective lenses}
+    \label{fig:nikon}
+\end{figure}
+
+
+
+\section{Optomechanical Housing Design (160~mm Finite-Conjugate)}
+As demonstrated in the optical simulations (Section~\ref{sec:simulations}), a COTS 4f relay architecture introduces catastrophic spherical aberration (250~$\mu$m spot radius), while the Nikon Ti-U microscope body is fundamentally incompatible with legacy finite-conjugate objectives. 
+
+To resolve these constraints, the mechanical design has strictly pivoted to a direct-mount finite-conjugate housing. A custom 3D-printed assembly is currently being designed to mount the $10\times$ (0.25~NA) legacy DIN objective directly to the DMD engine. Because this lens is designed for a fixed mechanical tube length, the housing is engineered to rigidly lock the distance between the DMD plane and the objective's mounting shoulder at exactly 160~mm. This precise registration is required to limit aberrations to the theoretical 55.40~$\mu$m limit established in Setup~1. The housing will include a minimum internal diameter of 10.00~mm to ensure beam clearance and prevent vignetting while allowing for the future integration of internal light baffles.
+
+\subsection{Beam Clearance and Vignetting Prevention}
+To ensure the 3D-printed housing does not act as an unintended aperture stop (which would clip the beam, reduce the numerical aperture, and severely degrade resolving power), a marginal ray trace analysis was conducted to determine the absolute beam footprint at every optical boundary.
+
+The simulation of the 3.0~mm entrance pupil revealed that the beam reaches its maximum spatial footprint inside the infinity space between the tube and objective lenses, expanding to a diameter of 3.07~mm. 
+
+To prevent vignetting while accounting for FDM (Fused Deposition Modeling) 3D printing tolerances ($\pm 0.2$~mm) and potential optomechanical misalignment, a safety margin of 2.0~mm was applied to the maximum beam diameter. Consequently, the internal cavities of the custom 3D-printed tube must be drafted with a minimum inner diameter (ID) of 5.10~mm. In practice, an internal diameter of 8.00~mm to 10.00~mm is recommended to allow for the future integration of internal light baffles or threaded retaining rings.
+
+\section{Future Work}
+\begin{itemize}
+    \item 3D printing and mechanical alignment of the lens housing; target completion within two weeks.
+    \item Characterisation of DFR resolution using the new optical train, with line-width measurements to verify the 55.40~$\mu$m theoretical limit established in Setup~1.
+    \item Replacement of the stock mercury lamp with a dedicated 10W 405~nm COB LED to achieve sub-second exposure times and enable quantitative resist characterisation.
+\end{itemize} 
+
+\section{Appendix: Chronological Project Log}
+The following log outlines the weekly progress, troubleshooting steps, and hardware pivots made during the project.
+
+\vspace{0.7cm}
+
+\noindent
+\begin{longtable}{@{} >{\raggedleft\arraybackslash}p{2.5cm} !{\color{SleekBlue}\vrule width 2pt} p{0.3cm} p{\dimexpr\textwidth-3.2cm\relax} @{}}
+% FIX 8: Added \endhead so the column structure repeats correctly across page breaks.
+\endhead
+
+\textbf{\textcolor{SleekBlue}{Week 0}} \newline \footnotesize{Jan 18--24} & & 
+\textbf{Initial System Audit} \newline
+Checked out the existing microscope and projector setup. Realized the projector uses an LCD panel. Briefly looked over the whole photolithography process to figure out what we can realistically implement for the final showcase. \\[1cm]
+
+\textbf{\textcolor{SleekBlue}{Week 1}} \newline \footnotesize{Jan 25--31} & & 
+\textbf{LCD Testing \& Material Planning} \newline
+Calculated the estimated lifespan of the LCD under UV exposure. Tried to get the LCD projector working based on initial advice, but it only displayed a blue screen. Also realized the microscope is missing its objective lenses (which are quite expensive). Updated plans for final implementations in case of no DMD procurement. \\[1cm]
+
+\textbf{\textcolor{SleekBlue}{Week 2}} \newline \footnotesize{Feb 1--7} & & 
+\textbf{Troubleshooting \& Microfluidics} \newline
+Looked into ways to fix the blue screen issue and mitigate UV degradation of the LCD panel using short exposure techniques. Also looked broadly into possible microfluidic applications to see how we could form channels. \\[1cm]
+
+\textbf{\textcolor{SleekBlue}{Week 3}} \newline \footnotesize{Feb 8--14} & & 
+\textbf{System Pivot} \newline
+Realized the LCD setup definitely won't work, the blue screen was a tough electronic issue unrelated to the input signal and UV causes. Decided to wait for a new DMD projector. While waiting, checked out cheap DMD alternatives in case procurement falls through. \\[1cm]
+
+\textbf{\textcolor{SleekBlue}{Week 4}} \newline \footnotesize{Feb 15--21} & & 
+\textbf{DMD Arrival \& Optics Setup} \newline
+The new DMD projector arrived. Checked the specs and ran calibration tests. Looked closely at the microscope working and structure again. Sketched out a first-principles optics setup, looked deeply into resist types, options for UV sources and made a detailed plan for modifying the projector optics. Feedback received for microfluidics on Cu PCB, researched into that lead to deep dive into resists and DFR usage for this purpose. \\[1cm]
+
+\textbf{\textcolor{SleekBlue}{Week 5}} \newline \footnotesize{Feb 22--28} & & 
+\textbf{Mid-Semester Break} \newline
+Project work paused for mid-semester exams. \\[1cm]
+
+\textbf{\textcolor{SleekBlue}{Week 6}} \newline \footnotesize{Mar 1--7} & & 
+\textbf{Dry Film Resists \& Alternatives} \newline
+The microscope objective issue persisted, so I looked for alternatives. Discovered another microscope (Nikon Ti-U) with better prospects. Got some Dry Film Photoresist (DFR) in the lab and figured out how to use it. Estimated exposure times without modifying the projector, but it takes too long, confirming we have to modify the projector's internal optics. Deep dive into optics setup here and figured out simulation possibilities and analysis. \\[1cm]
+
+\textbf{\textcolor{SleekBlue}{Week 7}} \newline \footnotesize{Mar 8--14} & & 
+\textbf{Hardware Evaluation \& Simulations} \newline
+Operated the Nikon Ti-U but it only had a $40\times$ oil immersion objective, which we can't use. Got some non-infinity-corrected objectives from another source. Set up simulations for these lenses to understand the aberrations. Reluctantly decided on a basic workaround: placing the objective directly in front of the DMD. \\[1cm]
+
+\textbf{\textcolor{SleekBlue}{Week 8}} \newline \footnotesize{Mar 15--17 \newline(Current)} & & 
+\textbf{Custom Housing Design} \newline
+Currently planning a 3D-printed housing to mount the objective directly to the DMD. The plan is to do the exposures with this custom setup and use the microscope strictly for checking the results afterward. \\[1cm]
+
+\end{longtable}
+
+\end{document}
+
+
