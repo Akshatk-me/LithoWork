@@ -3,7 +3,7 @@ from rayoptics.environment import *
 # ==========================================
 # 1. LOAD THE REAL THORLABS LENS
 # ==========================================
-# This one line builds the entire seq_model for you!
+# open_model builds the full seq_model from the Zemax file
 opm = open_model("AC254-050-A-ML-Zemax-ZMX.zmx")
 sm = opm["seq_model"]
 osp = opm["optical_spec"]

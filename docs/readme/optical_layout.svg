@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="1000" height="300" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+  </defs>
+
+  <!-- light path -->
+  <path d="M120,140 H365" stroke="#7c3aed" stroke-width="3" fill="none" marker-end="url(#a)"/>
+  <path d="M405,140 H660" stroke="#7c3aed" stroke-width="3" fill="none" marker-end="url(#a)"/>
+  <path d="M685,140 H870" stroke="#7c3aed" stroke-width="3" fill="none" marker-end="url(#a)"/>
+
+  <!-- lamp -->
+  <circle cx="95" cy="140" r="24" fill="#fde68a" stroke="#333"/>
+  <text x="95" y="190" text-anchor="middle" font-weight="bold">UHP lamp</text>
+  <text x="95" y="207" text-anchor="middle" fill="#555">225 W, NEC NP-V300WG</text>
+
+  <!-- colour wheel (removed) -->
+  <circle cx="200" cy="140" r="22" fill="#fff" stroke="#999" stroke-dasharray="4 3"/>
+  <line x1="183" y1="123" x2="217" y2="157" stroke="#c00" stroke-width="2"/>
+  <line x1="217" y1="123" x2="183" y2="157" stroke="#c00" stroke-width="2"/>
+  <text x="200" y="88" text-anchor="middle" fill="#c00">Colour wheel</text>
+  <text x="200" y="104" text-anchor="middle" fill="#c00">(removed)</text>
+
+  <!-- integrator / relay -->
+  <rect x="255" y="122" width="60" height="36" fill="#e5e7eb" stroke="#333"/>
+  <text x="285" y="88" text-anchor="middle" font-weight="bold">Integrator</text>
+  <text x="285" y="104" text-anchor="middle" fill="#555">+ relay (stock)</text>
+
+  <!-- DMD -->
+  <rect x="370" y="105" width="30" height="70" fill="#1f2937"/>
+  <text x="385" y="200" text-anchor="middle" font-weight="bold">DMD</text>
+  <text x="385" y="217" text-anchor="middle" fill="#555">1280 × 800</text>
+  <text x="385" y="234" text-anchor="middle" fill="#555">pattern from PC</text>
+
+  <!-- stock projection lens (converging group kept) -->
+  <ellipse cx="490" cy="140" rx="10" ry="42" fill="#bfdbfe" stroke="#333"/>
+  <text x="490" y="88" text-anchor="middle" font-weight="bold">Projection lens</text>
+  <text x="490" y="104" text-anchor="middle" fill="#555">(converging group)</text>
+
+  <!-- removed diverging variator -->
+  <path d="M570,98 Q560,140 570,182 L590,182 Q580,140 590,98 Z" fill="#fff" stroke="#999" stroke-dasharray="4 3"/>
+  <line x1="563" y1="120" x2="597" y2="160" stroke="#c00" stroke-width="2"/>
+  <line x1="597" y1="120" x2="563" y2="160" stroke="#c00" stroke-width="2"/>
+  <text x="580" y="200" text-anchor="middle" fill="#c00">Diverging variator</text>
+  <text x="580" y="217" text-anchor="middle" fill="#c00">(removed)</text>
+
+  <!-- aperture -->
+  <rect x="668" y="80" width="10" height="50" fill="#92400e"/>
+  <rect x="668" y="150" width="10" height="50" fill="#92400e"/>
+  <text x="673" y="60" text-anchor="middle" font-weight="bold">Slit aperture</text>
+  <text x="673" y="236" text-anchor="middle" fill="#555">blocks stray light</text>
+
+  <!-- substrate + stage -->
+  <rect x="878" y="95" width="6" height="90" fill="#7c3aed" opacity="0.6"/>
+  <rect x="884" y="95" width="10" height="90" fill="#cbd5e1" stroke="#333"/>
+  <rect x="894" y="110" width="40" height="60" fill="#f3f4f6" stroke="#333"/>
+  <text x="910" y="210" text-anchor="middle" font-weight="bold">DFR on glass</text>
+  <text x="910" y="227" text-anchor="middle" fill="#555">Leica DM-LM</text>
+  <text x="910" y="244" text-anchor="middle" fill="#555">X-Y-Z stage</text>
+
+  <text x="775" y="125" text-anchor="middle" fill="#555">field ≈ 2.2 × 1.6 cm</text>
+  <text x="20" y="285" fill="#888" font-size="12">Schematic, not to scale. Parts marked in red were taken out of the stock projector.</text>
+</svg>
